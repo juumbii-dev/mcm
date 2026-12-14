@@ -24,20 +24,18 @@
   const CATEGORIES = [
     { id: 'personal', label: 'Хувь хүний зөвлөгөө', icon: '🌱', desc: 'Өөрийгөө таньж, хөгжүүлэх замналд' },
     { id: 'couples', label: 'Хосын харилцааны зөвлөгөө', icon: '🫂', desc: 'Хосын хамтын ойлголцол, холбоо' },
-    { id: 'teen', label: 'Өсвөр насны зөвлөгөө', icon: '🌟', desc: 'Залуучуудад зориулсан дэмжлэг' },
-    { id: 'family', label: 'Хүүхдийн зөвлөгөө', icon: '🏡', desc: 'Хүүхдийн хөгжил, сэтгэл зүй' },
+    { id: 'teen', label: 'Өсвөр насны хүүхдийн зөвлөгөө', icon: '🌟', desc: '9 – 18 насны хүүхдэд зориулсан гэр бүлийн дэмжлэг' },
+    { id: 'family', label: 'Хүүхдийн зөвлөгөө', icon: '🏡', desc: '0 – 8 насны хүүхдэд зориулсан гэр бүлийн дэмжлэг' },
     { id: 'other', label: 'Бусад', icon: '✦', desc: 'Өөр чиглэлийн туслалцаа' }
   ];
 
   const SPECIALIZATIONS = [
-    'Харилцааны бэрхшээл', 'Амьдралын зорилго', 'Ганцаардал / Тусгаарлагдал', 'Өөрийгөө хайрлах',
-    'Нийгмийн түгшүүр ба фоби', 'Буруутгал ба ичгүүр', 'Гэмтлийн дараах стресс (PTSD)', 'Паник дарамт ба халдлага',
-    'Хяналтын асуудал', 'Уучлал', 'Асрагчийн стресс', 'Жирэмслэлт ба төрөлт', 'Гэрлэлт цуцлалт',
-    'Стресс ба сэтгэлийн зовниул', 'Донтолтоос гарах', 'ЛГБТК+ асуудал', 'Гэр бүлийн зөрчил',
-    'Гэмт хэрэг ба хүчирхийлэл', 'Алдагдал ба гашуудал', 'Дотно харилцааны асуудал', 'Хоол тэжээлийн эмгэг',
-    'Нойрны эмгэг', 'Эцэг эхийн асуудал', 'Урам зориг ба өөртөө итгэх', 'Уур хилэн удирдах',
-    'Ажил мэргэжлийн бэрхшээл', 'Хоёр туйлт эмгэг', 'Амьдралын өөрчлөлттэй зохицох',
-    'Гүйцэтгэлийн дасгалжуулалт', 'Энэрлийн ядаргаа', 'Анхаарал ба ADHD'
+    'Харилцааны бэрхшээлийг даван туулах', 'Амьдралын зорилгоо олох', 'Ганцаардлаас гарах',
+    'Гэмтлийн дараах стресс (PTSD)', 'Түгшилт/Паник', 'Уучлал', 'Асрагчийн стресс',
+    'Төрөлтийн дараах сэтгэл зүйн хямрал', 'Сэтгэл гутралаас гарах', 'Донтолтоос гарах',
+    'Гэр бүлийн зөрчил', 'Бэлгийн хүчирхийллийн дараах сэтгэл засал', 'Гашуудлыг даван туулах',
+    'Дотно харилцаа', 'Хоол тэжээлийн эмгэг', 'Нойрны эмгэг', 'Уур хилэн удирдах',
+    'Ажил мэргэжлийн зөвлөгөө', 'Анхаарал ба ADHD'
   ];
 
   const GENDERS = [
@@ -53,10 +51,15 @@
     { id: '55+', label: '55+ нас' }
   ];
 
+  const LANGUAGES = [
+    { id: 'English', label: 'English' },
+    { id: 'Russian', label: 'Русский' }
+  ];
+
   const AIMAGS = [
     'Архангай', 'Баян-Өлгий', 'Баянхонгор', 'Булган', 'Говь-Алтай',
-    'Говьсүмбэр', 'Дархан-Уул', 'Дорноговь', 'Дорнод', 'Дундговь',
-    'Завхан', 'Орхон', 'Өвөрхангай', 'Өмнөговь', 'Сүхбаатар',
+    'Говьсүмбэр', 'Дархан', 'Дорноговь', 'Дорнод', 'Дундговь',
+    'Завхан', 'Эрдэнэт', 'Өвөрхангай', 'Өмнөговь', 'Сүхбаатар',
     'Сэлэнгэ', 'Төв', 'Увс', 'Ховд', 'Хөвсгөл', 'Хэнтий',
     'Улаанбаатар'
   ];
@@ -132,7 +135,7 @@
   // ── State ─────────────────────────────────────────────────────────────────
 
   const initialState = () => ({
-    step: 0, category: '', specs: [], gender: 'any', ageGroup: '', format: '', aimag: '', district: '',
+    step: 0, category: '', specs: [], gender: 'any', ageGroup: '', languages: [], format: '', aimag: '', district: '',
     screen: 'match', therapist: null, note: '',
     slots: [], offered: [], selectedSlot: null, bookingId: null,
     cancelHours: 2, rescheduleHours: 24, paymentHoursBefore: 24, noRefundHours: 2, refundHours: 3,
@@ -166,6 +169,7 @@
       ...profile,
       id: p.id,
       name: p.name,
+      languages: Array.isArray(p.languages) ? p.languages : [],
       availability: Array.isArray(p.availability) ? p.availability.slice().sort() : []
     };
   };
@@ -181,6 +185,11 @@
     }
     total += 15; if (s.gender === 'any' || t.gender === s.gender) score += 15;
     if (s.ageGroup) { total += 10; if (t.ageGroup === s.ageGroup) score += 10; }
+    if (s.languages.length > 0) {
+      total += 15;
+      const therapistLanguages = (t.languages || []).map((language) => String(language).trim().toLowerCase());
+      if (s.languages.some((language) => therapistLanguages.includes(language.toLowerCase()))) score += 15;
+    }
     total += 15; if (t.format.includes(s.format)) score += 15;
     return Math.round((score / total) * 100);
   };
@@ -256,8 +265,7 @@
 
   const stepCategory = () => `
     <div class="fa-hero">
-      <h1 class="fa-h1">Та ямар зөвлөгөө<br /><em>хүсч байна вэ?</em></h1>
-      <p class="fa-sub">Өөртөө тохирох чиглэлийг сонгоно уу</p>
+      <h1 class="fa-h1">Та ямар чиглэлээр<br /><em>сэтгэл зүйн зөвлөгөө хүсч байна вэ?</em></h1>
     </div>
     <div class="fa-grid">
       ${CATEGORIES.map((cat) => `
@@ -268,7 +276,7 @@
         </button>`).join('')}
     </div>
     <button type="button" class="fa-continue" data-act="next"${s.category ? '' : ' disabled'}>Үргэлжлүүлэх →</button>
-    <p class="fa-therapist-link">Та зөвлөх үү? <a href="therapist-signup">Зөвлөхөөр бүртгүүлэх</a> <span aria-hidden="true">·</span> <a href="therapist-login">Зөвлөхөөр нэвтрэх</a></p>
+    <p class="fa-therapist-link"><a href="therapist-signup">Зөвлөхөөр бүртгүүлэх</a> <span aria-hidden="true">·</span> <a href="therapist-login">Зөвлөхөөр нэвтрэх</a></p>
     <a class="fa-chat-card" href="chat">
       <strong>Зөвлөхтэй чатлах</strong>
       <span>Chatbot-оор зөвлөх сонгох эсвэл шууд чат эхлүүлэх</span>
@@ -288,13 +296,15 @@
 
   const stepGender = () => `
     <div class="fa-head">
-      ${title('Сэтгэлзүйчийн<br /><em>хүйс, насыг</em> сонгох уу?')}
+      ${title('Сэтгэл зүйн зөвлөгөө өгөх<br /><em>зөвлөхийн хүйс, насыг</em> сонгох уу?')}
       <p class="fa-sub sm">Заавал биш — хүссэн тохиолдолд сонгоно уу</p>
     </div>
     ${card(`${label('Хүйс')}<div class="fa-grid-3">${GENDERS.map((g) => `
       <button type="button" class="fa-opt${s.gender === g.id ? ' selected' : ''}" data-act="gender" data-val="${g.id}"><span class="fa-opt-icon">${g.icon}</span><span class="fa-opt-text">${g.label}</span></button>`).join('')}</div>`, 'fa-mb')}
     ${card(`${label('Насны хүрээ (заавал биш)')}<div class="fa-grid-2">${AGE_GROUPS.map((ag) => `
-      <button type="button" class="fa-opt fa-opt-age${s.ageGroup === ag.id ? ' selected' : ''}" data-act="age" data-val="${ag.id}">${s.ageGroup === ag.id ? '✓ ' : ''}${ag.label}</button>`).join('')}</div>`, 'fa-mb-lg')}
+      <button type="button" class="fa-opt fa-opt-age${s.ageGroup === ag.id ? ' selected' : ''}" data-act="age" data-val="${ag.id}">${s.ageGroup === ag.id ? '✓ ' : ''}${ag.label}</button>`).join('')}</div>`, 'fa-mb')}
+    ${card(`${label('Зөвлөхийн хэл (заавал биш)')}<div class="fa-grid-2">${LANGUAGES.map((language) => `
+      <button type="button" class="fa-opt fa-opt-age${s.languages.includes(language.id) ? ' selected' : ''}" data-act="language" data-val="${language.id}">${s.languages.includes(language.id) ? '✓ ' : ''}${language.label}</button>`).join('')}</div>`, 'fa-mb-lg')}
     <div class="fa-row">${btn('← Буцах', 'prev', { variant: 'secondary' })}${btn('Үргэлжлүүлэх →', 'next')}</div>`;
 
   const stepFormat = () => {
@@ -623,7 +633,7 @@
     s.slots = buildSlots(t, taken);
     s.offered = [];
     s.selectedSlot = null;
-    s.screen = 'profile';
+    s.screen = 'therapist-availability';
     render();
     window.scrollTo({ top: Math.max(0, app.offsetTop - 80), behavior: 'smooth' });
   };
@@ -672,6 +682,7 @@
     spec: (v) => { s.specs = toggle(s.specs, v); },
     gender: (v) => { s.gender = v; },
     age: (v) => { s.ageGroup = s.ageGroup === v ? '' : v; },
+    language: (v) => { s.languages = toggle(s.languages, v); },
     format: (v) => { s.format = v; s.aimag = ''; s.district = ''; },
     aimag: (v) => { s.aimag = v; s.district = ''; },
     district: (v) => { s.district = v; },

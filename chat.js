@@ -29,9 +29,17 @@
     const render = () => {
       const category = document.getElementById('chat-category').value;
       const specialty = document.getElementById('chat-specialty').value;
+      const priceRange = document.getElementById('chat-price').value;
       const items = allTherapists.filter((item) => {
         const profile = profiles[item.name] || {};
-        return (!category || !profile.categories || profile.categories.includes(category)) && (!specialty || !profile.specialties || profile.specialties.includes(specialty));
+        const price = Number(profile.price || item.price || 0);
+        const [minimumText, maximumText] = priceRange ? priceRange.split('-') : ['', ''];
+        const minimum = Number(minimumText || 0);
+        const maximum = maximumText ? Number(maximumText) : Infinity;
+        return (!category || !profile.categories || profile.categories.includes(category))
+          && (!specialty || !profile.specialties || profile.specialties.includes(specialty))
+          && price >= minimum
+          && price <= maximum;
       });
       document.querySelector('.chat-list-label').textContent = `${items.length} ЗӨВЛӨХ ОЛДЛОО`;
       therapists.innerHTML = items.length ? items.map((item) => {
@@ -55,7 +63,7 @@
       [...new Set(allTherapists.flatMap((item) => profiles[item.name]?.specialties || [item.focus || item.specialty].filter(Boolean)))].forEach((specialty) => specialtySelect.insertAdjacentHTML('beforeend', `<option value="${esc(specialty)}">${esc(specialty)}</option>`));
       render();
     }).catch(() => { therapists.innerHTML = '<p class="chat-empty">Зөвлөхийн мэдээлэл ачаалж чадсангүй.</p>'; });
-    ['chat-category', 'chat-specialty', 'chat-day', 'chat-time'].forEach((id) => document.getElementById(id).addEventListener('change', render));
+    ['chat-category', 'chat-specialty', 'chat-day', 'chat-price', 'chat-time'].forEach((id) => document.getElementById(id).addEventListener('change', render));
   }
   const showProfile = (id) => {
     const item = allTherapists.find((therapist) => String(therapist.id) === String(id));
